@@ -17,12 +17,14 @@ A Laravel API aggregates Pokémon data from PokeAPI; a Next.js frontend displays
 
 Run each command from the app's directory. A check passes only when it exits with code 0.
 
-| Check      | Backend (`backend/`)     | Frontend (`frontend/`) |
-|------------|--------------------------|------------------------|
-| Tests      | `php artisan test`       | not set up yet         |
-| Lint       | `vendor/bin/pint --test` | `npm run lint`         |
-| Type-check | not set up yet           | `npx tsc --noEmit`     |
-| Build      | —                        | `npm run build`        |
+| Check      | Backend (`backend/`)     | Frontend (`frontend/`)       |
+|------------|--------------------------|------------------------------|
+| Tests      | `php artisan test`       | Vitest (not installed yet)   |
+| Lint       | `vendor/bin/pint --test` | `npm run lint`               |
+| Type-check | —                        | `npx tsc --noEmit`           |
+| Build      | —                        | `npm run build`              |
+
+The backend has no static analysis step: its gates are tests and Pint.
 
 ## Conventions
 
