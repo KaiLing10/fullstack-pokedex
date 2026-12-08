@@ -17,7 +17,7 @@ export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
     <li className="flex items-center gap-3 rounded-md border border-card-border bg-white p-3">
       <Image
         src={src}
-        alt={name}
+        alt=""
         width={64}
         height={64}
         onError={() => setHasImageFailed(true)}

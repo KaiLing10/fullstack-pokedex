@@ -135,6 +135,6 @@ Every error under `/api/*` is JSON, whatever the `Accept` header.
 ## Known limitations
 
 - **Browser support:** Chrome and Edge 120 or later, Firefox 128 or later, Safari 17.4 or later (on iOS too). The list uses `URL.canParse()` (Chrome and Edge 120, Firefox 115, Safari 17) and `AbortSignal.any()` (Chrome and Edge 116, Firefox 124, Safari 17.4), and Tailwind CSS 4 needs Firefox 128. These versions come from MDN's browser compatibility data and Tailwind's compatibility page, checked on 2026-12-08. In an older browser the list fails to load and shows "Something went wrong while loading Pokémon."
-- **Carousel:** it pauses only while the pointer is over it or focus is inside it; there is no pause button, so WCAG 2.2.2 (Pause, Stop, Hide) is only partly met.
+- **Carousel:** it pauses only while a mouse rests on it or keyboard focus is inside it, so a click or a tap does not keep it paused; there is no pause button, so WCAG 2.2.2 (Pause, Stop, Hide) is only partly met.
 - **No rate limiting:** the API has none. Add Laravel's `throttle` middleware to the API route before deploying it anywhere public.
 - **Windows:** PHP's built-in server does not support multiple workers on Windows, so `PHP_CLI_SERVER_WORKERS` has no effect there and requests are served one at a time.

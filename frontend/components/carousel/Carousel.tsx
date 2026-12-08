@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type FocusEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 
 import { nextSlide } from "@/lib/carousel";
 
@@ -10,14 +16,14 @@ const SLIDE_DURATION_MS = 5000;
 export type Slide = { src: string; alt: string };
 
 /**
- * Fills its positioned parent. Rotates every 5 s and wraps; pauses while hovered or while focus is
- * inside. There is deliberately no pause button.
+ * Fills its positioned parent. Rotates every 5 s and wraps; pauses while a mouse is over it or while
+ * keyboard focus is inside. There is deliberately no pause button.
  */
 export function Carousel({ slides, sizes }: { slides: Slide[]; sizes: string }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
-  const [hasFocusInside, setHasFocusInside] = useState(false);
-  const isPaused = isHovered || hasFocusInside;
+  const [isMouseOver, setIsMouseOver] = useState(false);
+  const [hasKeyboardFocusInside, setHasKeyboardFocusInside] = useState(false);
+  const isPaused = isMouseOver || hasKeyboardFocusInside;
 
   // One timeout per shown slide, so a dot click restarts the full 5 s and StrictMode's second
   // effect run cannot double the speed.
@@ -33,10 +39,25 @@ export function Carousel({ slides, sizes }: { slides: Slide[]; sizes: string }) 
     return () => clearTimeout(timeout);
   }, [activeIndex, isPaused, slides.length]);
 
+  function handlePointerEnter(event: PointerEvent<HTMLElement>) {
+    // Touch and pen cannot hover, so a tap must not pause the carousel; only a resting mouse does.
+    if (event.pointerType === "mouse") {
+      setIsMouseOver(true);
+    }
+  }
+
+  function updateKeyboardFocus(event: FocusEvent<HTMLElement> | KeyboardEvent<HTMLElement>) {
+    // A clicked dot keeps focus after the mouse leaves; only focus that shows the ring pauses. A key
+    // pressed later shows the ring on that same dot without a new focus event, hence also on key up.
+    setHasKeyboardFocusInside(
+      event.target instanceof Element && event.target.matches(":focus-visible"),
+    );
+  }
+
   function handleBlur(event: FocusEvent<HTMLElement>) {
     // Moving between dots blurs one and focuses the next; only leaving the carousel resumes it.
     if (!event.currentTarget.contains(event.relatedTarget)) {
-      setHasFocusInside(false);
+      setHasKeyboardFocusInside(false);
     }
   }
 
@@ -45,9 +66,10 @@ export function Carousel({ slides, sizes }: { slides: Slide[]; sizes: string }) 
       aria-roledescription="carousel"
       aria-label="Featured"
       className="absolute inset-0"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocus={() => setHasFocusInside(true)}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={() => setIsMouseOver(false)}
+      onFocus={updateKeyboardFocus}
+      onKeyUp={updateKeyboardFocus}
       onBlur={handleBlur}
     >
       {/* Announce slide changes only when the user caused them, not on every automatic turn. */}
@@ -92,7 +114,7 @@ export function Carousel({ slides, sizes }: { slides: Slide[]; sizes: string }) 
               aria-label={`Show slide ${index + 1}`}
               aria-current={isActive ? "true" : undefined}
               onClick={() => setActiveIndex(index)}
-              className="flex h-6 items-center px-1"
+              className="flex h-6 min-w-6 items-center justify-center px-1"
             >
               <span
                 className={`block h-2 rounded-full ${isActive ? "w-6 bg-accent" : "w-2 bg-control"}`}
