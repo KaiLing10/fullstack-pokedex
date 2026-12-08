@@ -29,10 +29,12 @@ cd backend
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan serve --no-reload
+php artisan serve --no-reload --port=8000
 ```
 
 The API runs at http://127.0.0.1:8000. It needs no database: cache and sessions are stored in files.
+
+Both start commands fix their port (8000 for the API, 3000 for the frontend). If a port is already taken, the command stops with an error instead of moving to the next free port, because the frontend calls the API on 8000 and the API accepts browser requests only from port 3000.
 
 `--no-reload` is needed for `PHP_CLI_SERVER_WORKERS=4` in `.env` to take effect (Laravel ignores it otherwise). With a single worker, every request waits for the one before it, for example a new search behind a slow page the browser has already given up on.
 
