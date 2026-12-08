@@ -2,6 +2,8 @@
 
 A full-stack Pokédex. A Laravel API reads Pokémon data from [PokeAPI](https://pokeapi.co/), reshapes and caches it, and serves it page by page. A Next.js page shows the Pokémon as cards with infinite scroll and a search by name. The frontend only talks to the Laravel API, never to PokeAPI.
 
+![The Pokédex at desktop width: carousel and banners on top, the search bar and Pokémon cards between two side images](docs/screenshot.jpg)
+
 - `backend/`: Laravel 13 API
 - `frontend/`: Next.js 16 app (App Router, TypeScript, Tailwind CSS, TanStack Query)
 
