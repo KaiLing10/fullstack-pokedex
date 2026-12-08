@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 class ListPokemonsRequest extends FormRequest
 {
@@ -49,8 +50,10 @@ class ListPokemonsRequest extends FormRequest
     {
         // Punctuation goes first, so ". mime" trims to "mime" rather than "-mime".
         $search = str_replace(['.', "'", '’', ':'], '', $search);
-        $search = mb_strtolower(trim($search));
-        // null means invalid UTF-8: keep the input so the regex rule rejects it.
+        // Str::trim, not trim(): it also strips Unicode spaces such as a no-break space,
+        // like the TrimStrings middleware and JavaScript's trim() on the frontend.
+        $search = mb_strtolower(Str::trim($search));
+        // null only on a regex engine error: keep the input so validation still sees it.
         $search = preg_replace('/\s+/u', '-', $search) ?? $search;
 
         return $search === '' ? null : $search;

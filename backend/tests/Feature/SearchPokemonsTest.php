@@ -58,6 +58,7 @@ class SearchPokemonsTest extends TestCase
             'colon removed: Type: Null' => ['Type: Null', ['type-null']],
             'lowercase, whitespace run to one hyphen (edges trimmed by middleware)' => ['  MR   Mime ', ['mr-mime']],
             'trim after punctuation removal: . mime' => ['. mime', ['mr-mime', 'mime-jr']],
+            'Str::trim: no-break space exposed by punctuation removal' => [".\u{00A0}mime", ['mr-mime', 'mime-jr']],
             'lowercase: partial and mixed case' => ['PiKa', ['pikachu', 'pikachu-rock-star']],
             'hyphen typed directly' => ['mr-mime', ['mr-mime']],
             'substring match keeps PokeAPI order' => ['chu', ['pikachu', 'raichu', 'pikachu-rock-star']],
