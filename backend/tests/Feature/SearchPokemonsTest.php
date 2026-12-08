@@ -15,8 +15,8 @@ class SearchPokemonsTest extends TestCase
     private const INDEX_QUERY = 'pokemon?limit=100000&offset=0';
 
     /**
-     * Paths requested from the fake PokeAPI. Kept by hand: Laravel does not record failed
-     * responses made inside a pool.
+     * Paths requested from the fake PokeAPI. Kept by hand: Laravel does not record a pool
+     * request that fails without a response (e.g. a failed connection).
      *
      * @var list<string>
      */
@@ -31,7 +31,8 @@ class SearchPokemonsTest extends TestCase
 
     /**
      * The same cases as the frontend's search test (decision D22).
-     * Each is red without the step named in its key, in ListPokemonsRequest::normaliseSearch().
+     * Each key names what it guards: a step of ListPokemonsRequest::normaliseSearch(), the
+     * catalog's substring match, or (for "no match") an empty result.
      *
      * @param  list<string>  $expected
      */

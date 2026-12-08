@@ -14,8 +14,8 @@ class PokemonCatalogTest extends TestCase
     private const NAMES = ['bulbasaur', 'ivysaur', 'venusaur', 'charmander', 'charmeleon'];
 
     /**
-     * Paths requested from the fake PokeAPI. Kept by hand: Laravel does not record failed
-     * responses made inside a pool.
+     * Paths requested from the fake PokeAPI. Kept by hand: Laravel does not record a pool
+     * request that fails without a response (e.g. a failed connection).
      *
      * @var list<string>
      */
@@ -68,7 +68,7 @@ class PokemonCatalogTest extends TestCase
     }
 
     /**
-     * Red without: the `$entries !== []` guard in listPage().
+     * Red without: the `$entries !== []` guard in rememberUnlessEmpty().
      */
     public function test_an_empty_page_past_the_end_is_not_cached(): void
     {

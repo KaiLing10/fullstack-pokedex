@@ -163,8 +163,8 @@ class PokeApiClient
             throw $result;
         }
 
-        // A timeout after the headers arrived still comes back as a 2xx Response with a
-        // cut-off body, so success alone is not enough: the body has to decode too.
+        // A timeout or broken transfer after the headers arrived comes back from the pool as a
+        // 2xx Response with a cut-off body (and is not retried), so the body has to decode too.
         $body = $result instanceof Response && $result->successful() ? $result->json() : null;
         if (! is_array($body)) {
             // null is what the pool returns for a final redirect.
@@ -181,7 +181,7 @@ class PokeApiClient
         $settings = config('services.pokeapi');
 
         return $request
-            // Without this header Guzzle sends an empty Accept-Encoding and PokeAPI answers
+            // Without this header Guzzle sends no Accept-Encoding at all and PokeAPI answers
             // uncompressed: about 284 KB per detail instead of about 7 KB.
             ->withHeaders(['Accept-Encoding' => 'gzip'])
             ->connectTimeout($settings['connect_timeout'])

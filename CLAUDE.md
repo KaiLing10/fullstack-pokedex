@@ -55,7 +55,7 @@ Search normalisation, identical in backend and frontend, in this order: remove p
 }
 ```
 
-**502** — PokeAPI could not give a complete, valid answer (after one retry for connection errors, timeouts and 500/502/503/504). All or nothing: if any Pokémon on the page fails, the whole page is 502.
+**502** — PokeAPI could not give a complete, valid answer. Retried once: connection errors, timeouts before the response starts, and 500/502/503/504. Not retried: other 4xx (429 included), a body that is not the expected JSON, and a detail whose body times out or breaks after its headers arrived (Laravel's pool hands that back as a successful response). All or nothing: if any Pokémon on the page fails, the whole page is 502.
 
 ```json
 { "message": "Could not load Pokémon data from PokeAPI. Please try again later." }

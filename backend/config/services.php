@@ -37,7 +37,8 @@ return [
 
     'pokeapi' => [
         'base_url' => env('POKEAPI_BASE_URL', 'https://pokeapi.co/api/v2'),
-        // Seconds per attempt. Worst case (both attempts time out) stays well under the frontend's 30 s limit.
+        // Seconds per attempt. If every attempt times out: about 16.4 s at limit ≤ 25 and 24.6 s at
+        // limit 50, under the frontend's 30 s. Raising these or 'attempts' quickly goes past it.
         'connect_timeout' => 2,
         'timeout' => 4,
         // Total attempts per request, so 2 = one retry.
