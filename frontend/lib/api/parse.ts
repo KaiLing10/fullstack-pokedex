@@ -52,8 +52,9 @@ function parsePokemon(item: unknown): Pokemon | null {
 }
 
 /**
- * next/image throws while rendering a remote image whose URL does not match images.remotePatterns
- * in next.config.ts, which would take down the page. Anything else is shown as the placeholder.
+ * A remote image whose URL does not match images.remotePatterns in next.config.ts makes next/image
+ * throw while rendering in development, taking down the page, and is refused with a 400 in
+ * production. Anything else is shown as the placeholder.
  * The fields are read from the parsed URL, as next/image does, so "../" cannot step outside the path.
  */
 function allowedImage(image: string | null): string | null {

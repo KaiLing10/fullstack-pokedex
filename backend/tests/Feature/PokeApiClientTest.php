@@ -264,7 +264,7 @@ class PokeApiClientTest extends TestCase
 
     /**
      * Red without: the is_array($body) check in decodeDetail() (a TypeError otherwise), or
-     * the Throwable branch (the log would lose the cause).
+     * the HttpClientException branch (the failed connection would be thrown, not reported).
      */
     public function test_details_keeps_successes_and_reports_each_failure(): void
     {

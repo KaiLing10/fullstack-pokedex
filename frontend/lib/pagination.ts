@@ -1,9 +1,9 @@
 import type { Pokemon } from "@/lib/api/parse";
 
 /** A page shorter than the page size is the last one. */
-export function nextPageParam(
-  lastPage: readonly unknown[],
-  allPages: readonly (readonly unknown[])[],
+export function nextPageParam<T>(
+  lastPage: readonly T[],
+  allPages: readonly (readonly T[])[],
   pageSize: number,
 ): number | undefined {
   return lastPage.length < pageSize ? undefined : allPages.length + 1;

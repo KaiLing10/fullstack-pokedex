@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   // hydrates (seen 2026-12-08). Production is not affected.
   allowedDevOrigins: ["127.0.0.1"],
   images: {
-    // Must match the allow-list in lib/api/parse.ts: next/image throws on any other remote URL.
+    // Must match the allow-list in lib/api/parse.ts: any other remote URL makes next/image throw in
+    // development, and the image optimiser refuses it with a 400 in production.
     remotePatterns: [
       {
         protocol: "https",
