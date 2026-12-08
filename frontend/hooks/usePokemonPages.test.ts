@@ -53,4 +53,32 @@ describe("pokemonPagesOptions", () => {
     expect(observer.getCurrentResult().isFetchNextPageError).toBe(true);
     unsubscribe();
   });
+
+  // Red without `retry: shouldRetry`. Here the default would be no retry at all (TanStack does not
+  // retry outside a browser), but in a browser it is three, so this test is the only thing that
+  // shows the option is wired in. The retry waits TanStack's default 1 s.
+  it("retries a dropped connection once, then fails", async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(client.fetchInfiniteQuery(pokemonPagesOptions(""))).rejects.toMatchObject({
+      kind: "network",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  // Red without `search` in the query key: every search would share one cache entry, and with
+  // staleTime "static" a new search would show the previous results without asking the API.
+  it("keeps each search in its own cache entry", async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => Response.json([]));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await client.fetchInfiniteQuery(pokemonPagesOptions(""));
+    await client.fetchInfiniteQuery(pokemonPagesOptions("pika"));
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(new URL(String(fetchMock.mock.calls[1][0])).searchParams.get("search")).toBe("pika");
+  });
 });
