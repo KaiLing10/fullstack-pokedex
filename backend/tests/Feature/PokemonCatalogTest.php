@@ -132,6 +132,18 @@ class PokemonCatalogTest extends TestCase
     }
 
     /**
+     * Red without: the `$summary['name'] !== $name` check in summarise().
+     */
+    public function test_a_detail_for_another_pokemon_fails_the_page_and_is_not_cached(): void
+    {
+        $this->fakePokeApi(['bulbasaur' => fn () => Http::response($this->detail('ivysaur', 2))]);
+
+        $this->assertUpstreamFailure(fn () => app(PokemonCatalog::class)->page(1, 1));
+
+        $this->assertNull(Cache::get('pokeapi:v1:pokemon:bulbasaur'));
+    }
+
+    /**
      * A fake PokeAPI serving self::NAMES; $details overrides the response for a name.
      *
      * @param  array<string, callable(Request): mixed>  $details

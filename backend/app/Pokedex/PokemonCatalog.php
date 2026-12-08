@@ -134,10 +134,18 @@ class PokemonCatalog
         }
 
         try {
-            return $this->mapper->toSummary($detail);
+            $summary = $this->mapper->toSummary($detail);
         } catch (UnexpectedValueException $e) {
             return new UpstreamUnavailableException("Detail for {$name} is invalid: {$e->getMessage()}", previous: $e);
         }
+
+        // The summary is cached under the list name; another Pokémon's payload would show
+        // a wrong card under that name for 24 h.
+        if ($summary['name'] !== $name) {
+            return new UpstreamUnavailableException("Detail for {$name} is for {$summary['name']}.");
+        }
+
+        return $summary;
     }
 
     private function summaryKey(string $name): string

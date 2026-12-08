@@ -154,17 +154,23 @@ class PokeApiClient
      */
     private function decodeDetail(string $name, mixed $result): array|UpstreamUnavailableException
     {
-        if ($result instanceof Throwable) {
+        if ($result instanceof HttpClientException) {
             return new UpstreamUnavailableException("Detail for {$name} failed: {$result->getMessage()}", previous: $result);
+        }
+
+        // Anything else is a bug (or an unfaked request in a test), not PokeAPI failing: let it surface.
+        if ($result instanceof Throwable) {
+            throw $result;
         }
 
         // A timeout after the headers arrived still comes back as a 2xx Response with a
         // cut-off body, so success alone is not enough: the body has to decode too.
         $body = $result instanceof Response && $result->successful() ? $result->json() : null;
         if (! is_array($body)) {
-            $status = $result instanceof Response ? $result->status() : 'none';
+            // null is what the pool returns for a final redirect.
+            $status = $result instanceof Response ? "status {$result->status()}" : 'a redirect or no response';
 
-            return new UpstreamUnavailableException("Detail for {$name} returned status {$status} without a JSON body.");
+            return new UpstreamUnavailableException("Detail for {$name} returned {$status} without a JSON body.");
         }
 
         return $body;

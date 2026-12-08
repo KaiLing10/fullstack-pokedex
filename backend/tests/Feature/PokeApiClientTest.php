@@ -6,6 +6,7 @@ use App\Pokedex\PokeApiClient;
 use App\Pokedex\UpstreamUnavailableException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\StrayRequestException;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -128,13 +129,31 @@ class PokeApiClientTest extends TestCase
     }
 
     /**
-     * Red without: the count/results check in fetchList().
+     * Each case is red without the check named in its key, in fetchList().
+     *
+     * @param  array<string, mixed>  $body
      */
-    public function test_rejects_a_list_without_count_or_results(): void
+    #[DataProvider('listsWithTheWrongShape')]
+    public function test_rejects_a_list_with_the_wrong_shape(array $body): void
     {
-        Http::fake([self::LIST_URL => Http::response(['results' => []])]);
+        Http::fake([self::LIST_URL => Http::response($body)]);
 
         $this->assertUpstreamFailure(fn () => (new PokeApiClient)->listPage(1, 0));
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function listsWithTheWrongShape(): array
+    {
+        $entry = ['name' => 'bulbasaur', 'url' => 'https://pokeapi.co/api/v2/pokemon/1/'];
+
+        return [
+            'is_int($count): count as a string' => [['count' => '1', 'results' => [$entry]]],
+            'is_array($results): results missing (else a 500)' => [['count' => 1]],
+            // A keyed results object would be cached and later returned as a JSON object.
+            'array_is_list($results): results keyed' => [['count' => 1, 'results' => ['x' => $entry]]],
+        ];
     }
 
     /**
@@ -202,7 +221,7 @@ class PokeApiClientTest extends TestCase
             'url prefix: not a pokemon URL' => [['name' => 'bulbasaur', 'url' => 'https://pokeapi.co/api/v2/item/1/']],
             'name pattern: uppercase' => [['name' => 'Bulbasaur', 'url' => $url]],
             'name pattern \z: trailing newline' => [['name' => "bulbasaur\n", 'url' => $url]],
-            'name check: missing' => [['url' => $url]],
+            'is_string($name): integer name' => [['name' => 25, 'url' => $url]],
         ];
     }
 
@@ -248,6 +267,19 @@ class PokeApiClientTest extends TestCase
         // The 404 and the cut-off body are not retried; the failed connection is, once.
         ksort($sent);
         $this->assertSame([1 => 1, 2 => 1, 3 => 1, 4 => 2], $sent);
+    }
+
+    /**
+     * Red without: narrowing decodeDetail()'s catch to HttpClientException (a request no fake
+     * matches would otherwise pass as an ordinary 502).
+     */
+    public function test_details_lets_errors_that_are_not_http_failures_through(): void
+    {
+        Http::fake(['pokeapi.co/api/v2/pokemon/1/' => Http::response(['name' => 'bulbasaur'])]);
+
+        $this->expectException(StrayRequestException::class);
+
+        (new PokeApiClient)->details($this->entries(['bulbasaur', 'ivysaur']));
     }
 
     /**
