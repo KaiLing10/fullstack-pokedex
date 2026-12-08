@@ -1,5 +1,7 @@
 import Image from "next/image";
 
+import { PokemonList } from "@/components/pokemon/PokemonList";
+
 /**
  * The page itself scrolls; the side images stick to the top while the list in the middle grows.
  * self-start matters: a stretched grid item is as tall as the list and has no room to stick.
@@ -13,7 +15,9 @@ export function MiddleSection() {
         className="lg:col-span-2"
       />
 
-      <section aria-label="Pokémon" className="min-h-96 lg:col-span-7" />
+      <section aria-label="Pokémon" className="lg:col-span-7">
+        <PokemonList search="" />
+      </section>
 
       <SideImage
         src="/images/side-right.jpg"
