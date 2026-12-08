@@ -39,7 +39,7 @@ function SideImage({
 }) {
   return (
     <div className={`sticky top-4 hidden self-start lg:block ${className}`}>
-      {/* next/image "fill" needs a relative, absolute or fixed parent; sticky is not accepted. */}
+      {/* next/image "fill" expects a relative, absolute or fixed parent and warns about a sticky one. */}
       <div className="relative h-90 overflow-hidden rounded bg-panel">
         <Image src={src} alt="" fill sizes={sizes} className="object-cover" />
       </div>

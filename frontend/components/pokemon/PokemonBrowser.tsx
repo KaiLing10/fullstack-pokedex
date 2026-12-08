@@ -37,8 +37,12 @@ export function PokemonBrowser() {
     setSearch(input.term);
 
     // Results start at the top of the list; someone who scrolled far down would not see them.
+    // Compared with the scroll margin, not 0: a list top just below 0 is still under the stuck bar.
     const listTop = listTopRef.current;
-    if (listTop !== null && listTop.getBoundingClientRect().top < 0) {
+    if (
+      listTop !== null &&
+      listTop.getBoundingClientRect().top < parseFloat(getComputedStyle(listTop).scrollMarginTop)
+    ) {
       listTop.scrollIntoView({ block: "start" });
     }
   }

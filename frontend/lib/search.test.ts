@@ -15,6 +15,8 @@ describe("normaliseSearch", () => {
     // Punctuation is removed before the trim, so the space left behind is trimmed too.
     [". mime", "mime"],
     [" mime ", "mime"],
+    // Red if only plain spaces become a hyphen: the backend's /\s+/u takes a no-break space too.
+    ["mr\u00a0mime", "mr-mime"],
   ])("normalises %j to %j", (input, term) => {
     expect(normaliseSearch(input)).toEqual({ kind: "valid", term });
   });
