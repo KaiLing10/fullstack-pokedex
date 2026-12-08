@@ -37,9 +37,12 @@ export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
   );
 }
 
-export function PokemonCardSkeleton() {
+export function PokemonCardSkeleton({ display = "flex" }: { display?: string }) {
   return (
-    <li aria-hidden="true" className="flex items-center gap-3 rounded-md border border-card-border p-3">
+    <li
+      aria-hidden="true"
+      className={`${display} items-center gap-3 rounded-md border border-card-border p-3`}
+    >
       <div className="size-16 shrink-0 animate-pulse rounded bg-badge" />
       <div className="flex-1 space-y-2">
         <div className="h-3.5 w-2/3 animate-pulse rounded bg-badge" />

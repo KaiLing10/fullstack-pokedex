@@ -42,7 +42,9 @@ export function SearchBar({ inputRef, value, error, onChange, onSubmit }: Props)
         <ActionButton type="submit">Search</ActionButton>
       </div>
       {error !== null && (
-        <p id={errorId} className="mt-1.5 px-4 text-xs text-red-700">
+        // role="alert": aria-describedby alone is read only when the input gains focus, and focus
+        // stays in the input when Enter is pressed.
+        <p id={errorId} role="alert" className="mt-1.5 px-4 text-xs text-red-700">
           {error}
         </p>
       )}

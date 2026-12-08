@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { useInView } from "@/hooks/useInView";
 import { usePokemonPages } from "@/hooks/usePokemonPages";
@@ -21,6 +21,9 @@ const PRELOAD_MARGIN = "0px 0px 600px 0px";
 // A second call while the page loads reuses that request instead of cancelling and restarting it.
 const LOAD_MORE = { cancelRefetch: false };
 
+// One row of the grid: the second card shows from two columns, the third from three.
+const SKELETON_ROW = ["flex", "hidden sm:flex", "hidden xl:flex"];
+
 type Props = {
   /** Normalised; "" lists every Pokémon. */
   search: string;
@@ -38,6 +41,8 @@ export function PokemonList({ search, onClearSearch }: Props) {
     hasNextPage: query.hasNextPage,
   });
   const [sentinelRef, isSentinelInView] = useInView(PRELOAD_MARGIN);
+  const listRef = useRef<HTMLDivElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
   const canLoadMore = state.kind === "list" && state.footer.kind === "idle";
 
   // Re-runs when a page finishes, so a screen taller than the list keeps loading until it is full.
@@ -52,24 +57,50 @@ export function PokemonList({ search, onClearSearch }: Props) {
       <ActionButton onClick={onClearSearch}>Clear search</ActionButton>
     ) : null;
 
+  // Each "Try again" disappears as soon as it is pressed. Focus moves to a container that stays, so
+  // it does not fall back to <body> and send a screen reader to the top of the page.
+  function handleRetryFirstPage() {
+    listRef.current?.focus({ preventScroll: true });
+    void refetch();
+  }
+
+  function handleRetryNextPage() {
+    footerRef.current?.focus({ preventScroll: true });
+    void fetchNextPage(LOAD_MORE);
+  }
+
   return (
-    <div aria-busy={state.kind === "loading"}>
+    <>
+      {/* Outside the busy container: screen readers hold back changes inside one. */}
       <p role="status" className="sr-only">
         {announcement(state, search)}
       </p>
-      {renderState()}
-    </div>
+      <div
+        ref={listRef}
+        tabIndex={-1}
+        aria-busy={state.kind === "loading"}
+        className="outline-none"
+      >
+        {renderState()}
+      </div>
+    </>
   );
 
   function renderState(): ReactNode {
     switch (state.kind) {
       case "loading":
-        return <Skeletons count={6} />;
+        return (
+          <ul className={GRID}>
+            {Array.from({ length: 6 }, (_, index) => (
+              <PokemonCardSkeleton key={index} />
+            ))}
+          </ul>
+        );
       case "error":
         return (
           <Message text={state.isRetryable ? RETRYABLE_ERROR : OTHER_ERROR}>
             {state.isRetryable ? (
-              <ActionButton onClick={() => void refetch()}>Try again</ActionButton>
+              <ActionButton onClick={handleRetryFirstPage}>Try again</ActionButton>
             ) : (
               clearSearchButton
             )}
@@ -85,7 +116,9 @@ export function PokemonList({ search, onClearSearch }: Props) {
                 <PokemonCard key={pokemon.name} pokemon={pokemon} />
               ))}
             </ul>
-            {renderFooter(state.footer)}
+            <div ref={footerRef} tabIndex={-1} className="outline-none">
+              {renderFooter(state.footer)}
+            </div>
           </>
         );
       default:
@@ -96,12 +129,18 @@ export function PokemonList({ search, onClearSearch }: Props) {
   function renderFooter(footer: ListFooter): ReactNode {
     switch (footer.kind) {
       case "loadingMore":
-        return <Skeletons count={3} className="mt-4" />;
+        return (
+          <ul className={`${GRID} mt-4`}>
+            {SKELETON_ROW.map((display) => (
+              <PokemonCardSkeleton key={display} display={display} />
+            ))}
+          </ul>
+        );
       case "loadMoreError":
         return (
           <Message text={footer.isRetryable ? RETRYABLE_ERROR : OTHER_ERROR}>
             {footer.isRetryable && (
-              <ActionButton onClick={() => void fetchNextPage(LOAD_MORE)}>Try again</ActionButton>
+              <ActionButton onClick={handleRetryNextPage}>Try again</ActionButton>
             )}
           </Message>
         );
@@ -113,16 +152,6 @@ export function PokemonList({ search, onClearSearch }: Props) {
         return assertNever(footer);
     }
   }
-}
-
-function Skeletons({ count, className = "" }: { count: number; className?: string }) {
-  return (
-    <ul className={`${GRID} ${className}`}>
-      {Array.from({ length: count }, (_, index) => (
-        <PokemonCardSkeleton key={index} />
-      ))}
-    </ul>
-  );
 }
 
 function Message({ text, children }: { text: string; children?: ReactNode }) {
@@ -147,13 +176,25 @@ function announcement(state: ListState, search: string): string {
     case "empty":
       return emptyText(search);
     case "list":
-      return state.footer.kind === "loadMoreError"
-        ? state.footer.isRetryable
-          ? RETRYABLE_ERROR
-          : OTHER_ERROR
-        : `${state.pokemons.length} Pokémon loaded.`;
+      return listAnnouncement(state.footer, state.pokemons.length);
     default:
       return assertNever(state);
+  }
+}
+
+function listAnnouncement(footer: ListFooter, count: number): string {
+  switch (footer.kind) {
+    case "loadMoreError":
+      return footer.isRetryable ? RETRYABLE_ERROR : OTHER_ERROR;
+    // Cleared while a page loads, so "Try again" is not answered with the old count as if the
+    // page had arrived; the new count is announced when it does.
+    case "loadingMore":
+      return "";
+    case "end":
+    case "idle":
+      return `${count} Pokémon loaded.`;
+    default:
+      return assertNever(footer);
   }
 }
 
