@@ -50,8 +50,8 @@ class ListPokemonsRequest extends FormRequest
     {
         // Punctuation goes first, so ". mime" trims to "mime" rather than "-mime".
         $search = str_replace(['.', "'", '’', ':'], '', $search);
-        // Str::trim, not trim(): it also strips Unicode spaces such as a no-break space,
-        // like the TrimStrings middleware and JavaScript's trim() on the frontend.
+        // Str::trim, not trim(): it also strips Unicode spaces such as a no-break space, as the
+        // frontend's trim() does. (It strips zero-width characters too; the frontend rejects them.)
         $search = mb_strtolower(Str::trim($search));
         // null only on a regex engine error: keep the input so validation still sees it.
         $search = preg_replace('/\s+/u', '-', $search) ?? $search;
