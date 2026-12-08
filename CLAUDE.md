@@ -71,7 +71,7 @@ Run each command from the app's directory. A check passes only when it exits wit
 |------------|--------------------------|------------------------------|
 | Tests      | `php artisan test`       | `npm test`                   |
 | Lint       | `vendor/bin/pint --test` | `npm run lint`               |
-| Type-check | —                        | `npx tsc --noEmit`           |
+| Type-check | —                        | `npm run typecheck`          |
 | Build      | —                        | `npm run build`              |
 
 The backend has no static analysis step: its gates are tests and Pint.
