@@ -138,3 +138,7 @@ Every error under `/api/*` is JSON, whatever the `Accept` header.
 - **Carousel:** it pauses only while a mouse rests on it or keyboard focus is inside it, so a click or a tap does not keep it paused; there is no pause button, so WCAG 2.2.2 (Pause, Stop, Hide) is only partly met.
 - **No rate limiting:** the API has none. Add Laravel's `throttle` middleware to the API route before deploying it anywhere public.
 - **Windows:** PHP's built-in server does not support multiple workers on Windows, so `PHP_CLI_SERVER_WORKERS` has no effect there and requests are served one at a time.
+
+## AI usage
+
+How I used AI to build this project, and how its work was checked, is described in [docs/AI_USAGE.md](docs/AI_USAGE.md).
