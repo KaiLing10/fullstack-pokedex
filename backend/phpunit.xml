@@ -30,8 +30,8 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="POKEAPI_BASE_URL" value="https://pokeapi.co/api/v2"/>
-        <!-- The space after the comma keeps the trim in config/cors.php under test. -->
-        <env name="FRONTEND_ORIGINS" value="http://localhost:3000, http://127.0.0.1:3000"/>
+        <!-- The trailing slash and the space after the comma keep the rtrim and trim in config/cors.php under test. -->
+        <env name="FRONTEND_ORIGINS" value="http://localhost:3000/, http://127.0.0.1:3000"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
