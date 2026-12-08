@@ -44,7 +44,20 @@ class CorsTest extends TestCase
     }
 
     /**
-     * The header names only the frontend, so a browser on any other site blocks the response.
+     * The app must work whether it is opened as localhost or 127.0.0.1.
+     * Red without splitting FRONTEND_ORIGINS on commas in config/cors.php.
+     */
+    public function test_the_frontend_on_127_0_0_1_is_allowed_too(): void
+    {
+        Http::fake(['pokeapi.co/*' => Http::response(['count' => 0, 'results' => []])]);
+
+        $this->getJson('/api/pokemons', ['Origin' => 'http://127.0.0.1:3000'])
+            ->assertOk()
+            ->assertHeader('Access-Control-Allow-Origin', 'http://127.0.0.1:3000');
+    }
+
+    /**
+     * Without the header a browser on any other site cannot read the response.
      * Red if allowed_origins goes back to '*'.
      */
     public function test_another_origin_is_not_allowed(): void
@@ -53,7 +66,7 @@ class CorsTest extends TestCase
 
         $this->getJson('/api/pokemons', ['Origin' => 'https://example.com'])
             ->assertOk()
-            ->assertHeader('Access-Control-Allow-Origin', self::FRONTEND);
+            ->assertHeaderMissing('Access-Control-Allow-Origin');
     }
 
     /**
