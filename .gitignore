@@ -1,0 +1,18 @@
+# Each app keeps its own .gitignore (backend/.gitignore, frontend/.gitignore);
+# this file only covers what can appear anywhere in the repo.
+
+# Environment files: secrets must never be committed. Examples stay tracked.
+.env
+.env.*
+!.env.example
+
+# Personal Claude Code configuration (the shared CLAUDE.md is tracked)
+.claude/
+CLAUDE.local.md
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
