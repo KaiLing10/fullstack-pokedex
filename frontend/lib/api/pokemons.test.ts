@@ -129,11 +129,26 @@ describe("fetchPokemonPage", () => {
     expect(await errorKind(load())).toBe(kind);
   });
 
-  // Red if the json() failure is labelled network (the "unexpected" argument to transferError).
+  // Red if every json() failure is labelled network.
   it("reports a body that is not JSON as unexpected", async () => {
     respondWith(() => new Response("<html>", { status: 200 }));
 
     expect(await errorKind(load())).toBe("unexpected");
+  });
+
+  // Red if every json() failure is labelled unexpected: a dropped connection deserves a retry.
+  it("reports a body that breaks off as a network error", async () => {
+    respondWith(() => {
+      const body = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('[{"name":"ivy'));
+          controller.error(new TypeError("network error"));
+        },
+      });
+      return new Response(body, { status: 200 });
+    });
+
+    expect(await errorKind(load())).toBe("network");
   });
 
   // Red without the parsePokemonList null check.

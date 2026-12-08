@@ -52,7 +52,10 @@ export async function fetchPokemonPage({
   try {
     body = await response.json();
   } catch (error) {
-    throw transferError(error, signal, timeout, "unexpected", url);
+    // A connection that breaks off mid-body rejects with a TypeError, as fetch() does; only bad JSON
+    // is a SyntaxError (both seen in Chrome, 2026-12-08). Anything else stays unexpected.
+    const kind = error instanceof TypeError ? "network" : "unexpected";
+    throw transferError(error, signal, timeout, kind, url);
   }
 
   const pokemons = parsePokemonList(body);
