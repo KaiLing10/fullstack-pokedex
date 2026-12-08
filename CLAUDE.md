@@ -69,7 +69,7 @@ Run each command from the app's directory. A check passes only when it exits wit
 
 | Check      | Backend (`backend/`)     | Frontend (`frontend/`)       |
 |------------|--------------------------|------------------------------|
-| Tests      | `php artisan test`       | Vitest (not installed yet)   |
+| Tests      | `php artisan test`       | `npm test`                   |
 | Lint       | `vendor/bin/pint --test` | `npm run lint`               |
 | Type-check | —                        | `npx tsc --noEmit`           |
 | Build      | —                        | `npm run build`              |
