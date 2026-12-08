@@ -20,6 +20,25 @@ use Throwable;
 class PokeApiClient
 {
     /**
+     * Above PokeAPI's total, so one request returns every name (1351 entries, ~12 KB gzipped,
+     * checked live 2026-12-08).
+     */
+    private const INDEX_LIMIT = 100000;
+
+    /**
+     * Every Pokémon's name and URL, for searching by name (PokeAPI has only exact lookup).
+     *
+     * @return list<array{name: string, url: string}>
+     *
+     * @throws UpstreamUnavailableException
+     */
+    public function index(): array
+    {
+        // listPage()'s completeness check then means "every entry PokeAPI counts".
+        return $this->listPage(self::INDEX_LIMIT, 0);
+    }
+
+    /**
      * One page of PokeAPI's Pokémon list.
      *
      * @return list<array{name: string, url: string}>

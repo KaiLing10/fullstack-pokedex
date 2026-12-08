@@ -25,7 +25,7 @@ A Laravel API aggregates Pokémon data from PokeAPI; a Next.js frontend displays
 
 An empty value (`?page=`) counts as not given. Unknown parameters are ignored.
 
-Search normalisation, identical in backend and frontend, in this order: trim → lowercase → remove periods, apostrophes (`'` and `’`) and colons → runs of whitespace become one hyphen. `Mr. Mime` → `mr-mime`, `Farfetch'd` → `farfetchd`, `Type: Null` → `type-null`. Empty after normalising means no search. A search matches every Pokémon whose name contains the term, in PokeAPI order.
+Search normalisation, identical in backend and frontend, in this order: remove periods, apostrophes (`'` and `’`) and colons → trim → lowercase → runs of whitespace become one hyphen. `Mr. Mime` → `mr-mime`, `Farfetch'd` → `farfetchd`, `Type: Null` → `type-null`. Empty after normalising means no search. A search matches every Pokémon whose name contains the term, in PokeAPI order.
 
 **200** — a bare JSON array, in PokeAPI order:
 

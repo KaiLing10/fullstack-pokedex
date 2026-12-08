@@ -16,6 +16,6 @@ class PokemonController extends Controller
         $page = (int) ($validated['page'] ?? 1);
         $limit = (int) ($validated['limit'] ?? 24);
 
-        return response()->json($catalog->page($page, $limit));
+        return response()->json($catalog->page($page, $limit, $validated['search'] ?? null));
     }
 }

@@ -16,6 +16,43 @@ class ListPokemonsRequest extends FormRequest
         return [
             'page' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'limit' => ['nullable', 'integer', 'min:1', 'max:50'],
+            // Checked after normalising, so this is the form PokeAPI names use.
+            'search' => ['nullable', 'string', 'max:30', 'regex:/\A[a-z0-9-]+\z/'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'search.regex' => 'The search field may only contain letters, numbers, spaces, hyphens, periods, apostrophes and colons.',
+        ];
+    }
+
+    /**
+     * Turns what a user types into PokeAPI's name format, e.g. "Mr. Mime" → "mr-mime".
+     * The frontend applies the same rules; both sides have the same test cases.
+     */
+    protected function prepareForValidation(): void
+    {
+        $search = $this->input('search');
+
+        // Anything but a string (e.g. ?search[]=a) is left for the `string` rule to reject.
+        if (is_string($search)) {
+            $this->merge(['search' => $this->normaliseSearch($search)]);
+        }
+    }
+
+    private function normaliseSearch(string $search): ?string
+    {
+        // Punctuation goes first, so ". mime" trims to "mime" rather than "-mime".
+        $search = str_replace(['.', "'", '’', ':'], '', $search);
+        $search = mb_strtolower(trim($search));
+        // null means invalid UTF-8: keep the input so the regex rule rejects it.
+        $search = preg_replace('/\s+/u', '-', $search) ?? $search;
+
+        return $search === '' ? null : $search;
     }
 }

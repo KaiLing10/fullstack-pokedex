@@ -18,34 +18,56 @@ class PokemonCatalog
     ) {}
 
     /**
+     * @param  string|null  $search  Already normalised to PokeAPI's name format; null = no search.
      * @return list<array{name: string, image: string|null, types: list<string>, height: int, weight: int}>
      *
      * @throws UpstreamUnavailableException
      */
-    public function page(int $page, int $limit): array
+    public function page(int $page, int $limit, ?string $search = null): array
     {
         $offset = ($page - 1) * $limit;
 
-        return $this->summaries($this->listPage($limit, $offset));
+        $entries = $search === null
+            ? $this->rememberUnlessEmpty(
+                "pokeapi:v1:list:{$limit}:{$offset}",
+                fn () => $this->client->listPage($limit, $offset),
+            )
+            : array_slice($this->matching($search), $offset, $limit);
+
+        return $this->summaries($entries);
     }
 
     /**
+     * Index entries whose name contains the search term, in PokeAPI's order.
+     *
      * @return list<array{name: string, url: string}>
      *
      * @throws UpstreamUnavailableException
      */
-    private function listPage(int $limit, int $offset): array
+    private function matching(string $search): array
     {
-        $key = "pokeapi:v1:list:{$limit}:{$offset}";
+        $index = $this->rememberUnlessEmpty('pokeapi:v1:index', fn () => $this->client->index());
 
+        return array_values(array_filter($index, fn (array $entry) => str_contains($entry['name'], $search)));
+    }
+
+    /**
+     * Like Cache::remember(), except that an empty result is not stored: empty results are
+     * never cached (an empty list page just means past the end).
+     *
+     * @param  callable(): list<array{name: string, url: string}>  $fetch
+     * @return list<array{name: string, url: string}>
+     *
+     * @throws UpstreamUnavailableException
+     */
+    private function rememberUnlessEmpty(string $key, callable $fetch): array
+    {
         $cached = Cache::get($key);
         if (is_array($cached)) {
             return $cached;
         }
 
-        $entries = $this->client->listPage($limit, $offset);
-
-        // Past the end of the list: empty results are never cached.
+        $entries = $fetch();
         if ($entries !== []) {
             Cache::put($key, $entries, $this->ttl());
         }
