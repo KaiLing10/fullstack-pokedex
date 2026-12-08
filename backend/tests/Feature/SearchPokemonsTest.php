@@ -30,7 +30,8 @@ class SearchPokemonsTest extends TestCase
     }
 
     /**
-     * The same cases as the frontend's search test (decision D22).
+     * The same cases as the frontend's search test (decision D22), except that each side checks
+     * its own trim with a no-break space in its own way.
      * Each key names what it guards: a step of ListPokemonsRequest::normaliseSearch(), the
      * catalog's substring match, or (for "no match") an empty result.
      *
@@ -60,6 +61,7 @@ class SearchPokemonsTest extends TestCase
             'lowercase, whitespace run to one hyphen (edges trimmed by middleware)' => ['  MR   Mime ', ['mr-mime']],
             'trim after punctuation removal: . mime' => ['. mime', ['mr-mime', 'mime-jr']],
             'Str::trim: no-break space exposed by punctuation removal' => [".\u{00A0}mime", ['mr-mime', 'mime-jr']],
+            '/u: a no-break space inside becomes a hyphen' => ["mr\u{00A0}mime", ['mr-mime']],
             'lowercase: partial and mixed case' => ['PiKa', ['pikachu', 'pikachu-rock-star']],
             'hyphen typed directly' => ['mr-mime', ['mr-mime']],
             'substring match keeps PokeAPI order' => ['chu', ['pikachu', 'raichu', 'pikachu-rock-star']],

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { normaliseSearch } from "./search";
 
 describe("normaliseSearch", () => {
-  // Same cases as the backend's SearchPokemonsTest; each is red without its own step.
+  // Same cases as the backend's SearchPokemonsTest, except the no-break-space trim, which each side
+  // checks in its own way; each case is red without its own step.
   it.each([
     ["Mr. Mime", "mr-mime"],
     ["Farfetch'd", "farfetchd"],

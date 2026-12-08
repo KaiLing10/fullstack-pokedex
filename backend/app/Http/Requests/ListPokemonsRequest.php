@@ -34,7 +34,7 @@ class ListPokemonsRequest extends FormRequest
 
     /**
      * Turns what a user types into PokeAPI's name format, e.g. "Mr. Mime" → "mr-mime".
-     * The frontend applies the same rules; both sides have the same test cases.
+     * The frontend applies the same rules, tested with the same cases.
      */
     protected function prepareForValidation(): void
     {
