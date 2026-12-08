@@ -8,6 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\StrayRequestException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -20,6 +21,8 @@ class PokeApiClientTest extends TestCase
         parent::setUp();
 
         Http::preventStrayRequests();
+        // Retries in the list request wait with Sleep, so the tests need not really wait.
+        Sleep::fake();
     }
 
     /**
@@ -69,6 +72,29 @@ class PokeApiClientTest extends TestCase
 
         $this->assertSame('bulbasaur', $entries[0]['name']);
         Http::assertSentCount(2);
+    }
+
+    /**
+     * Red without: 'retry_delay_ms' => 200 in config/services.php.
+     */
+    public function test_waits_200_ms_before_retrying(): void
+    {
+        $delays = [];
+        Http::fake([
+            self::LIST_URL => Http::sequence()->pushStatus(503)->push($this->listBody(1, ['bulbasaur'])),
+            'pokeapi.co/api/v2/pokemon/1/' => function (Request $request, array $options) use (&$delays) {
+                $delays[] = $options['delay'] ?? 0;
+
+                return count($delays) === 1 ? Http::response('', 503) : Http::response(['name' => 'bulbasaur']);
+            },
+        ]);
+
+        $client = new PokeApiClient;
+        $client->details($client->listPage(1, 0));
+
+        // The list request waits with Sleep; detail requests in the pool pass the wait to Guzzle.
+        Sleep::assertSequence([Sleep::usleep(200_000)]);
+        $this->assertSame([0, 200], $delays);
     }
 
     /**
