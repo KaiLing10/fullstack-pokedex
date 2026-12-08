@@ -24,7 +24,7 @@ export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
         className="size-16 shrink-0 object-contain"
       />
       <div className="min-w-0">
-        <p className="truncate text-sm font-bold">{name}</p>
+        <p className="text-sm font-bold">{name}</p>
         <ul className="mt-1 flex flex-wrap gap-1" aria-label="Types">
           {pokemon.types.map((type) => (
             <li key={type} className="rounded bg-badge px-1.5 py-0.5 text-xs text-badge-text">

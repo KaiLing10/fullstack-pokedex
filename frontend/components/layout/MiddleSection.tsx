@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { PokemonList } from "@/components/pokemon/PokemonList";
+import { PokemonBrowser } from "@/components/pokemon/PokemonBrowser";
 
 /**
  * The page itself scrolls; the side images stick to the top while the list in the middle grows.
@@ -16,7 +16,7 @@ export function MiddleSection() {
       />
 
       <section aria-label="Pokémon" className="lg:col-span-7">
-        <PokemonList search="" />
+        <PokemonBrowser />
       </section>
 
       <SideImage
